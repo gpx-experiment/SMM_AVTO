@@ -15,4 +15,4 @@ export function middleware(req: NextRequest) {
 }
 
 // tiktok*.txt — файл подтверждения URL-префикса для TikTok for Developers.
-export const config = { matcher: ["/((?!privacy|api/cron|_next/static|_next/image|favicon.ico|tiktok[A-Za-z0-9]+\\.txt).*)"] };
+export const config = { matcher: ["/((?!privacy|api/cron|_next/static|_next/image|favicon.ico|ads/[^/]+\\.(?:png|jpe?g|webp|gif|svg)|tiktok[A-Za-z0-9]+\\.txt).*)"] };
