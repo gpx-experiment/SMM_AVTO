@@ -176,9 +176,10 @@ export default async function AiPage() {
                   <p className="text-xs text-mute">«Судить после» = сколько кампания должна потратить за 7 дней, прежде чем правило её оценит (правило 3 дней).</p>
                   <div className="grid grid-cols-2 gap-2">
                     <label className={label}>Потолок цены заявки<input name="maxCpl" type="number" step="0.1" min={0} defaultValue={s.maxCpl} className={input} /></label>
+                    <label className={label}>Потолок цены WhatsApp<span className="-mt-1 text-xs font-normal text-mute">цена одной переписки</span><input name="maxWaCost" type="number" step="0.1" min={0} defaultValue={s.maxWaCost} className={input} /></label>
                     <label className={label}>Потолок в месяц<input name="monthlyAdLimit" type="number" step="1" min={0} defaultValue={s.monthlyAdLimit} className={input} /></label>
                   </div>
-                  <p className="text-xs text-mute">С потолком цены заявки кампании на заявки судятся по нему, а не по CTR: дороже в 1,5 раза или без заявок — пауза, дешевле — предложение +20%. 0 = не использовать.</p>
+                  <p className="text-xs text-mute">Потолок цены WhatsApp — главный регулятор: кампании на переписки судятся по цене начатой переписки (spend/переписки). Дороже потолка в 1,5 раза или без переписок — пауза; дешевле при 3+ переписках — предложение +20%. Потолок цены заявки работает так же, если переписки не заданы. CTR — запасной критерий. 0 = не использовать.</p>
                   <label className={label}>Кампании «Сообщения» ведут в
                     <select name="messageChannel" defaultValue={s.messageChannel} className={input}>
                       <option value="instagram">Instagram Direct</option>
