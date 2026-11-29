@@ -138,7 +138,7 @@ export async function saveAiSettings(fd: FormData) {
     ...(fd.has("websiteUrl") ? {
       websiteUrl: String(fd.get("websiteUrl") ?? ""), pixelId: String(fd.get("pixelId") ?? ""), timezone: String(fd.get("timezone") || "Asia/Baku"),
       autoRules: fd.get("autoRules") === "on", minCtr: Number(fd.get("minCtr")), minSpendToJudge: Number(fd.get("minSpendToJudge")), scaleCtr: Number(fd.get("scaleCtr")),
-      monthlyAdLimit: Math.max(0, Number(fd.get("monthlyAdLimit")) || 0), maxCpl: Math.max(0, Number(fd.get("maxCpl")) || 0),
+      monthlyAdLimit: Math.max(0, Number(fd.get("monthlyAdLimit")) || 0), maxCpl: Math.max(0, Number(fd.get("maxCpl")) || 0), maxWaCost: Math.max(0, Number(fd.get("maxWaCost")) || 0),
       messageChannel: ["whatsapp", "instagram", "messenger"].includes(String(fd.get("messageChannel"))) ? String(fd.get("messageChannel")) : "instagram",
       whatsappNumber: String(fd.get("whatsappNumber") ?? "").replace(/[^\d+]/g, ""), reportHour: Math.min(23, Math.max(-1, Math.round(Number(fd.get("reportHour"))))),
     } : {}),

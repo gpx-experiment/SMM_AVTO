@@ -110,6 +110,7 @@ model AiSettings {
   lookalikeAudienceId   String @default("")
   monthlyAdLimit   Float     @default(100) // свой потолок расхода на рекламу в месяц (0 = без потолка)
   maxCpl           Float     @default(0)   // потолок цены заявки для автоправил (0 = судить только по CTR)
+  maxWaCost        Float     @default(0)   // потолок цены переписки WhatsApp/Direct для автоправил (0 = не использовать)
   messageChannel   String    @default("instagram") // куда ведут кампании «Сообщения»: whatsapp | instagram | messenger
   whatsappNumber   String    @default("") // номер WhatsApp для ссылок с кодом идеи и напоминаний о продлении
   reportHour       Int       @default(9)  // час ежедневного отчёта в Telegram по часовому поясу аудитории (-1 = выключен)
