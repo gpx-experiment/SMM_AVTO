@@ -277,6 +277,8 @@ export const meta: Connector = {
       for (const [i, a] of (input.audiences ?? []).entries()) {
         const t: Record<string, unknown> = {
           geo_locations: { countries: a.countries.length ? a.countries : ["AZ"] }, age_min: a.ageMin, age_max: a.ageMax,
+          // Meta требует явно указать «аудиторию Advantage»: 0 = строго заданная аудитория, без авторасширения
+          targeting_automation: { advantage_audience: 0 },
         };
         if (a.gender !== "all") t.genders = [a.gender === "male" ? 1 : 2];
         if (a.interests.length) t.flexible_spec = [{ interests: a.interests }];
