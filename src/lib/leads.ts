@@ -3,8 +3,10 @@
 import type { Lead } from "@prisma/client";
 import { db } from "./db";
 import { connectorFor, ref, tokenFor } from "@/connectors";
+import type { Conversation } from "@/connectors/types";
 import { getSettings } from "./ai";
 import { sendTelegram, telegramReady } from "./health";
+import { forwardToWhatsApp, formatForward, whatsappReady } from "./whatsapp";
 
 export const SOURCES: Record<string, string> = { instagram: "Instagram Direct", messenger: "Messenger", whatsapp: "WhatsApp", phone: "Звонок", other: "Другое" };
 export const STATUSES: [string, string, string][] = [
@@ -16,6 +18,25 @@ export const STATUSES: [string, string, string][] = [
 
 /** Код идеи в тексте: «Kod: S02», «· S02» */
 export const findCode = (text: string) => text.match(/\bS\d{2,3}\b/i)?.[0].toUpperCase() ?? null;
+
+/** Пересылает на личный WhatsApp (WHATSAPP_RECIPIENT) все сообщения переписки новее `after` (вперемешку клиент/ответ).
+ * Возвращает время последнего успешно переслан­ного сообщения, чтобы не дублировать его при следующем опросе. */
+async function forwardConversation(conv: Conversation, after: Date, errors: string[]): Promise<Date | null> {
+  if (!whatsappReady()) return null;
+  const fresh = conv.allMessages.filter((m) => m.at > after).sort((a, b) => a.at.getTime() - b.at.getTime());
+  let last: Date | null = null;
+  for (const m of fresh) {
+    try {
+      await forwardToWhatsApp(formatForward(conv.platform, conv.name, m.text, m.fromCustomer));
+      last = m.at;
+      await new Promise((r) => setTimeout(r, 1200)); // не долбим Graph API пачкой
+    } catch (e) {
+      errors.push(`WhatsApp (${conv.name}): ${(e as Error).message.slice(0, 200)}`);
+      break; // одна и та же ошибка (например неодобренный шаблон) иначе повторится на каждом сообщении
+    }
+  }
+  return last;
+}
 
 /** Собирает новые переписки. Возвращает число новых заявок и ошибки доступа. */
 export async function syncLeads(workspaceId: string) {
@@ -37,15 +58,19 @@ export async function syncLeads(workspaceId: string) {
         for (const conv of await c.fetchConversations(ref(page), await tokenFor(page), platform, own)) {
           const existing = await db.lead.findFirst({ where: { workspaceId, source: platform, externalId: conv.id } });
           if (existing) {
-            if (conv.updatedAt > existing.lastAt) await db.lead.update({ where: { id: existing.id }, data: { lastAt: conv.updatedAt, lastMessage: conv.lastText.slice(0, 500), waiting: conv.lastFromCustomer } });
+            const waLast = await forwardConversation(conv, existing.waLastSyncedAt ?? existing.createdAt, errors);
+            if (conv.updatedAt > existing.lastAt || waLast) await db.lead.update({ where: { id: existing.id },
+              data: { lastAt: conv.updatedAt, lastMessage: conv.lastText.slice(0, 500), waiting: conv.lastFromCustomer, ...(waLast ? { waLastSyncedAt: waLast } : {}) } });
             continue;
           }
           const first = conv.customerMessages.find((m) => m.at >= since);
           if (!first) continue; // человек не писал после начала учёта
           const code = conv.customerMessages.map((m) => findCode(m.text)).find(Boolean);
           const idea = ideas.find((i) => i.code === code);
+          const waLast = await forwardConversation(conv, new Date(0), errors); // новая заявка: пересылаем всё, что пришло в этой выборке (до 10 последних сообщений)
           fresh.push(await db.lead.create({ data: { workspaceId, source: platform, externalId: conv.id, name: conv.name, contact: conv.name.startsWith("@") ? conv.name : "",
-            product: idea?.product ?? "", ideaId: idea?.id ?? null, message: first.text.slice(0, 1000), lastMessage: conv.lastText.slice(0, 500), lastAt: conv.updatedAt, waiting: conv.lastFromCustomer } }));
+            product: idea?.product ?? "", ideaId: idea?.id ?? null, message: first.text.slice(0, 1000), lastMessage: conv.lastText.slice(0, 500), lastAt: conv.updatedAt, waiting: conv.lastFromCustomer,
+            ...(waLast ? { waLastSyncedAt: waLast } : {}) } }));
         }
       } catch (e) {
         const msg = (e as Error).message;

@@ -160,7 +160,8 @@ export const meta: Connector = {
       const last = msgs.at(-1);
       return { id: c.id, platform, name: who?.username ? `@${who.username}` : who?.name ?? "Без имени", updatedAt: new Date(c.updated_time),
         firstText: customer[0]?.message ?? "", lastText: last?.message ?? "", lastFromCustomer: !!last && !mine(last.from),
-        customerMessages: customer.map((m) => ({ text: m.message!, at: new Date(m.created_time) })) };
+        customerMessages: customer.map((m) => ({ text: m.message!, at: new Date(m.created_time) })),
+        allMessages: msgs.filter((m) => m.message).map((m) => ({ text: m.message!, at: new Date(m.created_time), fromCustomer: !mine(m.from) })) };
     });
   },
 
