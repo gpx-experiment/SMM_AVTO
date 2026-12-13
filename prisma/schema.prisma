@@ -136,6 +136,7 @@ model Lead {
   amount      Float    @default(0) // заработок с продажи
   note        String   @default("")
   createdAt   DateTime @default(now())
+  waLastSyncedAt DateTime? // до какого момента переписка уже переслана в WhatsApp
 
   @@index([workspaceId, source, externalId])
 }

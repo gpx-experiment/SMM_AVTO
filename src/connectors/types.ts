@@ -141,7 +141,7 @@ export interface AdsInput {
 }
 
 /** Переписка из Direct или Messenger */
-export interface Conversation { id: string; platform: "instagram" | "messenger"; name: string; updatedAt: Date; firstText: string; lastText: string; lastFromCustomer: boolean; customerMessages: { text: string; at: Date }[] }
+export interface Conversation { id: string; platform: "instagram" | "messenger"; name: string; updatedAt: Date; firstText: string; lastText: string; lastFromCustomer: boolean; customerMessages: { text: string; at: Date }[]; allMessages: { text: string; at: Date; fromCustomer: boolean }[] }
 
 export interface Comment { id: string; author: string; text: string; createdAt: Date; postCaption: string }
 

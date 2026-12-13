@@ -58,8 +58,8 @@ export function demoConnector(auth: AuthProvider): Connector {
     fetchComments: async (acc) => !["instagram", "facebook"].includes(acc.provider) || acc.externalId.startsWith("ads:") ? [] : DEMO_COMMENTS.map((c, i) => ({ ...c, id: `${acc.externalId}-c${i}`, createdAt: new Date(Date.now() - (i + 1) * 3600_000) })),
     replyComment: async () => {},
     fetchConversations: async (_a, _t, platform) => platform !== "instagram" ? [] : [
-      { id: "demo-conv-1", platform, name: "@elvin.m", updatedAt: new Date(), firstText: "Salam, İcbari neçəyədir? Toyota Prius 2014 · S01", lastText: "Salam, İcbari neçəyədir? Toyota Prius 2014 · S01", lastFromCustomer: true, customerMessages: [{ text: "Salam, İcbari neçəyədir? Toyota Prius 2014 · S01", at: new Date() }] },
-      { id: "demo-conv-2", platform, name: "@aysel_k", updatedAt: new Date(), firstText: "KASKO haqqında məlumat ala bilərəm?", lastText: "KASKO haqqında məlumat ala bilərəm?", lastFromCustomer: true, customerMessages: [{ text: "KASKO haqqında məlumat ala bilərəm?", at: new Date() }] },
+      { id: "demo-conv-1", platform, name: "@elvin.m", updatedAt: new Date(), firstText: "Salam, İcbari neçəyədir? Toyota Prius 2014 · S01", lastText: "Salam, İcbari neçəyədir? Toyota Prius 2014 · S01", lastFromCustomer: true, customerMessages: [{ text: "Salam, İcbari neçəyədir? Toyota Prius 2014 · S01", at: new Date() }], allMessages: [{ text: "Salam, İcbari neçəyədir? Toyota Prius 2014 · S01", at: new Date(), fromCustomer: true }] },
+      { id: "demo-conv-2", platform, name: "@aysel_k", updatedAt: new Date(), firstText: "KASKO haqqında məlumat ala bilərəm?", lastText: "KASKO haqqında məlumat ala bilərəm?", lastFromCustomer: true, customerMessages: [{ text: "KASKO haqqında məlumat ala bilərəm?", at: new Date() }], allMessages: [{ text: "KASKO haqqında məlumat ala bilərəm?", at: new Date(), fromCustomer: true }] },
     ],
     ads: {
       searchInterests: async (_a, _t, q) => INTERESTS.filter(([, n]) => n.toLowerCase().includes(q.toLowerCase()))
